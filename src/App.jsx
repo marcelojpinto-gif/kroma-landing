@@ -10,30 +10,728 @@ import {
   Grid,
   Crown,
   ShoppingBag,
-  Share2,
   Copy,
   Check,
   Zap,
   Layers,
   Loader2,
-  AlertCircle
+  AlertCircle,
+  Globe
 } from 'lucide-react';
 
+const LANGUAGES = [
+  { code: 'pt', label: 'Português', flag: '🇧🇷', dir: 'ltr' },
+  { code: 'en', label: 'English', flag: '🇺🇸', dir: 'ltr' },
+  { code: 'es', label: 'Español', flag: '🇪🇸', dir: 'ltr' },
+  { code: 'zh', label: '中文 (简体)', flag: '🇨🇳', dir: 'ltr' },
+  { code: 'hi', label: 'हिन्दी', flag: '🇮🇳', dir: 'ltr' },
+  { code: 'ar', label: 'العربية', flag: '🇸🇦', dir: 'rtl' },
+  { code: 'fr', label: 'Français', flag: '🇫🇷', dir: 'ltr' },
+  { code: 'de', label: 'Deutsch', flag: '🇩🇪', dir: 'ltr' },
+  { code: 'ja', label: '日本語', flag: '🇯🇵', dir: 'ltr' },
+  { code: 'ko', label: '한국어', flag: '🇰🇷', dir: 'ltr' }
+];
+
+const TRANSLATIONS = {
+  pt: {
+    beta: 'Beta Privado 2026',
+    navHow: 'Como funciona',
+    navMonetization: 'Monetização',
+    navCta: 'Garantir acesso',
+    badge: 'O fim do "link na bio" para ver o vídeo completo',
+    heroTitle1: 'A agilidade do feed.',
+    heroTitle2: 'A profundidade do vídeo longo.',
+    heroSub:
+      'O Kroma une a descoberta instantânea de fotos e cortes verticais com um player 4K imersivo, comunidade por assinatura e loja integrada — tudo em um único lugar.',
+    ctaPrimary: 'Entrar na Lista de Espera VIP',
+    ctaDemoCinema: 'Testar transição Modo Cinema',
+    ctaDemoFeed: 'Voltar ao Feed Rápido',
+    creatorsJoined: '+1.420 criadores já reservaram seus @usuários',
+    demoCinemaActive: 'Modo Cinema Ativo • 4K HDR',
+    demoFeedActive: 'Feed Híbrido • Modo Descoberta',
+    demoClipTag: 'Corte • 0:45',
+    demoClipTitle: 'O microfone de R$ 200 que superou o modelo de estúdio...',
+    demoWatchFull: 'Assistir completo (14:20)',
+    demoHint: 'Clique no botão acima para testar a transição instantânea sem perder o ponto do vídeo.',
+    demoResumed: 'Retomado exatamente em 04:18',
+    demoChapter: 'Cap. 2: Teste cego de áudio',
+    demoStat1Label: 'Capítulos',
+    demoStat1Val: '5 tópicos',
+    demoStat2Label: 'Loja do Vídeo',
+    demoStat2Val: '3 itens',
+    demoStat3Label: 'Bastidores',
+    demoStat3Val: '8 fotos',
+    pillarsTitle: 'Dois mundos. Zero atrito.',
+    pillarsSub: 'Criadores não precisam mais dividir sua audiência entre duas redes sociais diferentes para crescer e monetizar.',
+    p1Title: 'Funil Nativo Clip → Completo',
+    p1Desc: 'Cada corte curto publicado no feed possui um botão nativo que abre o vídeo completo no segundo exato, sem sair do aplicativo.',
+    p2Title: 'Perfil Dual Inteligente',
+    p2Desc: 'Vitrine visual 3x3 para fotos e dia a dia, aba organizada de séries e vídeos longos com busca por SEO, e Clube exclusivo para assinantes.',
+    p3Title: 'Monetização Tripla',
+    p3Desc: 'Receita por visualizações (AdSense), recorrência mensal com o Clube de Membros e vitrine de produtos integrada direto no player.',
+    calcBadge: 'Simulador para Criadores',
+    calcTitle: 'Quanto seu conteúdo renderia unificado?',
+    calcViewsLabel: 'Visualizações mensais (Vídeos + Clips)',
+    calcMembersLabel: 'Assinantes no seu Clube (US$ 5/mês)',
+    calcEstTitle: 'Receita Mensal Estimada',
+    calcPerMonth: '/mês',
+    calcRow1: 'AdSense & Vídeos',
+    calcRow2: 'Clube (90% criador)',
+    calcRow3: 'Loja & Afiliados',
+    currency: 'R$',
+    viewRate: 14,
+    memberPrice: 19.9,
+    shopRate: 8.5,
+    waitBadge: 'Lote Fundador • Vagas Limitadas',
+    waitTitle: 'Reserve seu @arroba antes do lançamento',
+    waitSub: 'Os primeiros criadores aprovados recebem 0% de taxa no Clube de Membros e na Loja durante os primeiros 6 meses.',
+    roleCreator: 'Sou Criador de Conteúdo',
+    roleViewer: 'Quero assistir e seguir',
+    emailLabel: 'Seu melhor e-mail',
+    emailPlaceholder: 'voce@exemplo.com',
+    handleLabel: '@arroba desejado (opcional)',
+    handlePlaceholder: '@seunome',
+    submitBtn: 'Garantir meu acesso antecipado',
+    submittingBtn: 'Reservando sua vaga...',
+    successTitle: 'Inscrição confirmada na Lista VIP!',
+    successDesc: 'Enviamos seus dados para nossa equipe de curadoria. Você está na posição #1.421.',
+    copyBtn: 'Convidar amigos e subir na fila',
+    copiedBtn: 'Link copiado!',
+    anotherBtn: 'Cadastrar outro',
+    errorMsg: 'Não foi possível enviar agora. Verifique sua conexão e tente novamente.',
+    footer: '© 2026 Kroma Social Inc. Todos os direitos reservados.'
+  },
+  en: {
+    beta: 'Private Beta 2026',
+    navHow: 'How it works',
+    navMonetization: 'Monetization',
+    navCta: 'Get early access',
+    badge: 'No more "link in bio" to watch the full video',
+    heroTitle1: 'The speed of a social feed.',
+    heroTitle2: 'The depth of long-form video.',
+    heroSub:
+      'Kroma merges instant photo and short-clip discovery with an immersive 4K player, paid memberships, and integrated creator shops — all in one place.',
+    ctaPrimary: 'Join the VIP Waitlist',
+    ctaDemoCinema: 'Try Cinema Mode transition',
+    ctaDemoFeed: 'Back to Fast Feed',
+    creatorsJoined: '+1,420 creators already reserved their @handles',
+    demoCinemaActive: 'Cinema Mode Active • 4K HDR',
+    demoFeedActive: 'Hybrid Feed • Discovery Mode',
+    demoClipTag: 'Clip • 0:45',
+    demoClipTitle: 'The $40 microphone that outperformed a studio setup...',
+    demoWatchFull: 'Watch full video (14:20)',
+    demoHint: 'Click the button above to test the seamless transition right at the exact timestamp.',
+    demoResumed: 'Resumed seamlessly at 04:18',
+    demoChapter: 'Ch. 2: Blind audio test',
+    demoStat1Label: 'Chapters',
+    demoStat1Val: '5 topics',
+    demoStat2Label: 'Video Shop',
+    demoStat2Val: '3 items',
+    demoStat3Label: 'Behind Scenes',
+    demoStat3Val: '8 photos',
+    pillarsTitle: 'Two worlds. Zero friction.',
+    pillarsSub: 'Creators no longer have to split their audience across two different platforms to grow and monetize.',
+    p1Title: 'Native Clip → Full Video Funnel',
+    p1Desc: 'Every short clip in the feed features a native button that expands into the full video at the exact second without leaving the app.',
+    p2Title: 'Smart Dual Profile',
+    p2Desc: 'A 3x3 visual grid for photos and daily life, an SEO-searchable library for long-form series, and an exclusive Members Club.',
+    p3Title: 'Triple Monetization',
+    p3Desc: 'Earn from ad revenue (AdSense), recurring monthly Club subscriptions, and built-in product showcases right inside the player.',
+    calcBadge: 'Creator Simulator',
+    calcTitle: 'How much would your unified content earn?',
+    calcViewsLabel: 'Monthly views (Full Videos + Clips)',
+    calcMembersLabel: 'Paid Club subscribers ($5/mo)',
+    calcEstTitle: 'Estimated Monthly Revenue',
+    calcPerMonth: '/mo',
+    calcRow1: 'AdSense & Videos',
+    calcRow2: 'Club (90% creator)',
+    calcRow3: 'Shop & Affiliates',
+    currency: '$',
+    viewRate: 4.5,
+    memberPrice: 5,
+    shopRate: 2.8,
+    waitBadge: 'Founder Batch • Limited Spots',
+    waitTitle: 'Reserve your @handle before launch',
+    waitSub: 'Early approved creators get 0% platform fees on Club memberships and Shop sales for the first 6 months.',
+    roleCreator: 'I am a Creator',
+    roleViewer: 'I want to watch & follow',
+    emailLabel: 'Your best email',
+    emailPlaceholder: 'you@example.com',
+    handleLabel: 'Desired @handle (optional)',
+    handlePlaceholder: '@yourname',
+    submitBtn: 'Claim my early access',
+    submittingBtn: 'Reserving your spot...',
+    successTitle: 'You are on the VIP Waitlist!',
+    successDesc: 'We received your details for early onboarding. Your current queue position is #1,421.',
+    copyBtn: 'Invite friends & move up',
+    copiedBtn: 'Link copied!',
+    anotherBtn: 'Register another',
+    errorMsg: 'Could not submit right now. Please check your connection and try again.',
+    footer: '© 2026 Kroma Social Inc. All rights reserved.'
+  },
+  es: {
+    beta: 'Beta Privada 2026',
+    navHow: 'Cómo funciona',
+    navMonetization: 'Monetización',
+    navCta: 'Obtener acceso',
+    badge: 'El fin del "link en la bio" para ver el video completo',
+    heroTitle1: 'La agilidad del feed.',
+    heroTitle2: 'La profundidad del video largo.',
+    heroSub:
+      'Kroma une el descubrimiento instantáneo de fotos y clips verticales con un reproductor 4K inmersivo, comunidad por suscripción y tienda integrada en un solo lugar.',
+    ctaPrimary: 'Unirse a la Lista VIP',
+    ctaDemoCinema: 'Probar transición Modo Cine',
+    ctaDemoFeed: 'Volver al Feed Rápido',
+    creatorsJoined: '+1.420 creadores ya reservaron su @usuario',
+    demoCinemaActive: 'Modo Cine Activo • 4K HDR',
+    demoFeedActive: 'Feed Híbrido • Modo Descubrimiento',
+    demoClipTag: 'Clip • 0:45',
+    demoClipTitle: 'El micrófono de $40 que superó al equipo de estudio...',
+    demoWatchFull: 'Ver completo (14:20)',
+    demoHint: 'Haz clic en el botón de arriba para probar la transición instantánea en el segundo exacto.',
+    demoResumed: 'Reanudado exactamente en 04:18',
+    demoChapter: 'Cap. 2: Prueba ciega de audio',
+    demoStat1Label: 'Capítulos',
+    demoStat1Val: '5 temas',
+    demoStat2Label: 'Tienda del Video',
+    demoStat2Val: '3 artículos',
+    demoStat3Label: 'Detrás de cámaras',
+    demoStat3Val: '8 fotos',
+    pillarsTitle: 'Dos mundos. Cero fricción.',
+    pillarsSub: 'Los creadores ya no tienen que dividir su audiencia entre dos redes sociales distintas para crecer y monetizar.',
+    p1Title: 'Embudo Nativo Clip → Completo',
+    p1Desc: 'Cada clip corto en el feed tiene un botón nativo que abre el video completo en el segundo exacto sin salir de la app.',
+    p2Title: 'Perfil Dual Inteligente',
+    p2Desc: 'Cuadrícula visual 3x3 para fotos diarias, pestaña organizada de series y videos largos con SEO, y Club exclusivo para miembros.',
+    p3Title: 'Monetización Triple',
+    p3Desc: 'Ingresos por visualizaciones (AdSense), suscripciones mensuales recurrentes y escaparate de productos dentro del reproductor.',
+    calcBadge: 'Simulador para Creadores',
+    calcTitle: '¿Cuánto generaría tu contenido unificado?',
+    calcViewsLabel: 'Vistas mensuales (Videos + Clips)',
+    calcMembersLabel: 'Suscriptores en tu Club ($5/mes)',
+    calcEstTitle: 'Ingreso Mensual Estimado',
+    calcPerMonth: '/mes',
+    calcRow1: 'AdSense y Videos',
+    calcRow2: 'Club (90% creador)',
+    calcRow3: 'Tienda y Afiliados',
+    currency: '$',
+    viewRate: 4.5,
+    memberPrice: 5,
+    shopRate: 2.8,
+    waitBadge: 'Lote Fundador • Cupos Limitados',
+    waitTitle: 'Reserva tu @usuario antes del lanzamiento',
+    waitSub: 'Los primeros creadores aprobados reciben 0% de comisión en el Club y la Tienda durante los primeros 6 meses.',
+    roleCreator: 'Soy Creador de Contenido',
+    roleViewer: 'Quiero ver y seguir',
+    emailLabel: 'Tu mejor correo electrónico',
+    emailPlaceholder: 'tu@ejemplo.com',
+    handleLabel: '@usuario deseado (opcional)',
+    handlePlaceholder: '@tunombre',
+    submitBtn: 'Asegurar mi acceso anticipado',
+    submittingBtn: 'Reservando tu lugar...',
+    successTitle: '¡Inscripción confirmada en la Lista VIP!',
+    successDesc: 'Recibimos tus datos para el acceso anticipado. Tu posición actual es #1.421.',
+    copyBtn: 'Invitar amigos y subir en la fila',
+    copiedBtn: '¡Enlace copiado!',
+    anotherBtn: 'Registrar otro',
+    errorMsg: 'No se pudo enviar ahora. Verifica tu conexión e inténtalo de nuevo.',
+    footer: '© 2026 Kroma Social Inc. Todos los derechos reservados.'
+  },
+  zh: {
+    beta: '2026 封闭测试版',
+    navHow: '运作方式',
+    navMonetization: '变现模式',
+    navCta: '抢先体验',
+    badge: '告别“主页链接”观看完整视频的时代',
+    heroTitle1: '信息流的敏捷体验，',
+    heroTitle2: '长视频的深度沉浸。',
+    heroSub: 'Kroma 将照片和短视频的即时发现与沉浸式 4K 播放器、付费会员社区及内置商店融为一体。',
+    ctaPrimary: '加入 VIP 候补名单',
+    ctaDemoCinema: '体验影院模式无缝切换',
+    ctaDemoFeed: '返回快速信息流',
+    creatorsJoined: '已有 1,420+ 创作者抢注了专属 @用户名',
+    demoCinemaActive: '影院模式已开启 • 4K HDR',
+    demoFeedActive: '混合信息流 • 发现模式',
+    demoClipTag: '片段 • 0:45',
+    demoClipTitle: '这款仅售 40 美元的麦克风竟然击败了专业录音棚设备...',
+    demoWatchFull: '观看完整版 (14:20)',
+    demoHint: '点击上方按钮，无需跳转即可从当前时间点无缝观看完整长视频。',
+    demoResumed: '已从 04:18 处无缝续播',
+    demoChapter: '第 2 章：音频盲测对比',
+    demoStat1Label: '视频章节',
+    demoStat1Val: '5 个主题',
+    demoStat2Label: '视频同款商店',
+    demoStat2Val: '3 件商品',
+    demoStat3Label: '幕后花絮',
+    demoStat3Val: '8 张照片',
+    pillarsTitle: '双重体验，零摩擦切换。',
+    pillarsSub: '创作者无需再将粉丝割裂在两个不同的社交平台之间即可实现增长与变现。',
+    p1Title: '原生短视频 → 完整版漏斗',
+    p1Desc: '信息流中的每个短视频片段都带有原生按钮，一键在当前秒数展开完整视频。',
+    p2Title: '智能双模主页',
+    p2Desc: '3x3 视觉网格展示日常照片，支持 SEO 搜索的长视频系列库，以及专属付费会员俱乐部。',
+    p3Title: '三重变现引擎',
+    p3Desc: '广告播放分成、会员俱乐部按月订阅收入，以及直接嵌入播放器的商品橱窗。',
+    calcBadge: '创作者收益模拟器',
+    calcTitle: '内容整合后您的月收入预估',
+    calcViewsLabel: '每月总播放量（长视频 + 短视频）',
+    calcMembersLabel: '俱乐部付费会员数（$5/月）',
+    calcEstTitle: '预估每月总收入',
+    calcPerMonth: '/月',
+    calcRow1: '广告分成与视频播放',
+    calcRow2: '会员俱乐部（创作者得 90%）',
+    calcRow3: '内置商店与联盟带货',
+    currency: '$',
+    viewRate: 4.5,
+    memberPrice: 5,
+    shopRate: 2.8,
+    waitBadge: '创始批次 • 名额有限',
+    waitTitle: '在正式发布前抢注您的 @用户名',
+    waitSub: '首批通过审核的创作者在前 6 个月内享受会员俱乐部和商店 0% 平台抽成。',
+    roleCreator: '我是内容创作者',
+    roleViewer: '我想观看与关注',
+    emailLabel: '您的常用邮箱',
+    emailPlaceholder: 'you@example.com',
+    handleLabel: '期望的 @用户名（选填）',
+    handlePlaceholder: '@yourname',
+    submitBtn: '锁定抢先体验名额',
+    submittingBtn: '正在为您预留名额...',
+    successTitle: '已成功加入 VIP 候补名单！',
+    successDesc: '我们已收到您的申请信息，您当前的排队序号为 #1,421。',
+    copyBtn: '邀请好友提升排名',
+    copiedBtn: '链接已复制！',
+    anotherBtn: '继续注册其他账号',
+    errorMsg: '暂时无法提交，请检查网络连接后重试。',
+    footer: '© 2026 Kroma Social Inc. 保留所有权利。'
+  },
+  hi: {
+    beta: 'प्राइवेट बीटा 2026',
+    navHow: 'यह कैसे काम करता है',
+    navMonetization: 'कमाई (Monetization)',
+    navCta: 'अर्ली एक्सेस पाएं',
+    badge: 'पूरा वीडियो देखने के लिए "लिंक इन बायो" का झंझट खत्म',
+    heroTitle1: 'फ़ीड की तेज़ी।',
+    heroTitle2: 'लंबे वीडियो की गहराई।',
+    heroSub:
+      'Kroma फोटो और शॉर्ट क्लिप्स की तुरंत खोज को इमर्सिव 4K प्लेयर, पेड मेंबरशिप और इन-बिल्ट क्रिएटर शॉप के साथ एक ही ऐप में जोड़ता है।',
+    ctaPrimary: 'VIP वेटलिस्ट में शामिल हों',
+    ctaDemoCinema: 'सिनेमा मोड ट्रांज़िशन आज़माएं',
+    ctaDemoFeed: 'फ़ास्ट फ़ीड पर वापस जाएं',
+    creatorsJoined: '+1,420 क्रिएटर्स ने पहले ही अपना @हैंडल बुक कर लिया है',
+    demoCinemaActive: 'सिनेमा मोड सक्रिय • 4K HDR',
+    demoFeedActive: 'हाइब्रिड फ़ीड • डिस्कवरी मोड',
+    demoClipTag: 'क्लिप • 0:45',
+    demoClipTitle: '$40 का माइक्रोफ़ोन जिसने स्टूडियो सेटअप को भी पीछे छोड़ दिया...',
+    demoWatchFull: 'पूरा वीडियो देखें (14:20)',
+    demoHint: 'बिना वीडियो रोके ठीक उसी सेकंड से पूरा वीडियो देखने के लिए ऊपर दिए बटन पर क्लिक करें।',
+    demoResumed: 'ठीक 04:18 से शुरू हुआ',
+    demoChapter: 'अध्याय 2: ब्लाइंड ऑडियो टेस्ट',
+    demoStat1Label: 'अध्याय',
+    demoStat1Val: '5 विषय',
+    demoStat2Label: 'वीडियो शॉप',
+    demoStat2Val: '3 उत्पाद',
+    demoStat3Label: 'बिहाइंड द सीन्स',
+    demoStat3Val: '8 फ़ोटो',
+    pillarsTitle: 'दो दुनिया। शून्य रुकावट।',
+    pillarsSub: 'क्रिएटर्स को अब अपनी ऑडियंस को दो अलग-अलग प्लेटफ़ॉर्म पर बांटने की ज़रूरत नहीं है।',
+    p1Title: 'नेटिव क्लिप → फुल वीडियो फ़नल',
+    p1Desc: 'फ़ीड की हर शॉर्ट क्लिप में एक बटन होता है जो ऐप छोड़े बिना ठीक उसी सेकंड से पूरा वीडियो खोलता है।',
+    p2Title: 'स्मार्ट डुअल प्रोफ़ाइल',
+    p2Desc: 'दैनिक फ़ोटो के लिए 3x3 ग्रिड, SEO सर्च वाले लंबे वीडियो की सीरीज़ और सदस्यों के लिए एक्सक्लूसिव क्लब।',
+    p3Title: 'ट्रिपल कमाई मॉडल',
+    p3Desc: 'व्यूज़ से विज्ञापन आय (AdSense), मासिक क्लब सब्सक्रिप्शन और प्लेयर के अंदर ही प्रोडक्ट शॉप।',
+    calcBadge: 'क्रिएटर कमाई कैलकुलेटर',
+    calcTitle: 'आपका कंटेंट एक साथ कितनी कमाई कर सकता है?',
+    calcViewsLabel: 'मासिक व्यूज़ (फुल वीडियो + क्लिप्स)',
+    calcMembersLabel: 'क्लब के पेड सब्सक्राइबर ($5/माह)',
+    calcEstTitle: 'अनुमानित मासिक कमाई',
+    calcPerMonth: '/माह',
+    calcRow1: 'AdSense और वीडियो',
+    calcRow2: 'क्लब (90% क्रिएटर हिस्सा)',
+    calcRow3: 'शॉप और एफिलिएट',
+    currency: '$',
+    viewRate: 4.5,
+    memberPrice: 5,
+    shopRate: 2.8,
+    waitBadge: 'फ़ाउंडर बैच • सीमित स्थान',
+    waitTitle: 'लॉन्च से पहले अपना @हैंडल रिज़र्व करें',
+    waitSub: 'पहले स्वीकृत क्रिएटर्स को शुरुआती 6 महीनों तक क्लब और शॉप पर 0% प्लेटफ़ॉर्म शुल्क मिलेगा।',
+    roleCreator: 'मैं एक क्रिएटर हूँ',
+    roleViewer: 'मैं देखना और फ़ॉलो करना चाहता हूँ',
+    emailLabel: 'आपका ईमेल पता',
+    emailPlaceholder: 'you@example.com',
+    handleLabel: 'पसंदीदा @हैंडल (वैकल्पिक)',
+    handlePlaceholder: '@yourname',
+    submitBtn: 'मेरा अर्ली एक्सेस सुरक्षित करें',
+    submittingBtn: 'आपकी जगह सुरक्षित हो रही है...',
+    successTitle: 'VIP वेटलिस्ट में आपका नाम जुड़ गया है!',
+    successDesc: 'हमें आपका विवरण मिल गया है। कतार में आपका स्थान #1,421 है।',
+    copyBtn: 'दोस्तों को आमंत्रित करें',
+    copiedBtn: 'लिंक कॉपी हो गया!',
+    anotherBtn: 'एक और रजिस्टर करें',
+    errorMsg: 'अभी सबमिट नहीं हो सका। कृपया अपना इंटरनेट जांचें और पुनः प्रयास करें।',
+    footer: '© 2026 Kroma Social Inc. सर्वाधिकार सुरक्षित।'
+  },
+  ar: {
+    beta: 'نسخة تجريبية خاصة 2026',
+    navHow: 'كيف يعمل',
+    navMonetization: 'تحقيق الدخل',
+    navCta: 'احصل على وصول مبكر',
+    badge: 'نهاية عبارة "الرابط في البايو" لمشاهدة الفيديو الكامل',
+    heroTitle1: 'سرعة التصفح الاجتماعي،',
+    heroTitle2: 'وعمق الفيديوهات الطويلة.',
+    heroSub:
+      'يجمع Kroma بين الاكتشاف الفوري للصور والمقاطع القصيرة مع مشغل 4K غامر، واشتراكات العضوية، ومتجر مدمج للمبدعين — في مكان واحد.',
+    ctaPrimary: 'انضم إلى قائمة الانتظار VIP',
+    ctaDemoCinema: 'جرب الانتقال إلى وضع السينما',
+    ctaDemoFeed: 'العودة إلى الخلاصة السريعة',
+    creatorsJoined: '+1,420 صانع محتوى حجزوا معرفاتهم @ بالفعل',
+    demoCinemaActive: 'وضع السينما نشط • 4K HDR',
+    demoFeedActive: 'خلاصة هجينة • وضع الاكتشاف',
+    demoClipTag: 'مقطع • 0:45',
+    demoClipTitle: 'ميكروفون بسعر 40 دولاراً تفوق على تجهيزات الاستوديو...',
+    demoWatchFull: 'شاهد الفيديو كاملاً (14:20)',
+    demoHint: 'انقر على الزر أعلاه لتجربة الانتقال الفوري في نفس الثانية دون انقطاع.',
+    demoResumed: 'تم الاستئناف بدقة عند 04:18',
+    demoChapter: 'الفصل 2: اختبار الصوت الأعمى',
+    demoStat1Label: 'الفصول',
+    demoStat1Val: '5 مواضيع',
+    demoStat2Label: 'متجر الفيديو',
+    demoStat2Val: '3 منتجات',
+    demoStat3Label: 'كواليس التصوير',
+    demoStat3Val: '8 صور',
+    pillarsTitle: 'عالمان. بدون أي تعقيد.',
+    pillarsSub: 'لم يعد صناع المحتوى بحاجة إلى تقسيم جمهورهم بين منصتين مختلفتين للنمو وتحقيق الدخل.',
+    p1Title: 'مسار مباشر من المقطع القصير إلى الفيديو الكامل',
+    p1Desc: 'يحتوي كل مقطع قصير على زر مدمج يفتح الفيديو الكامل في نفس الثانية دون مغادرة التطبيق.',
+    p2Title: 'ملف شخصي مزدوج وذكي',
+    p2Desc: 'شبكة صور 3x3 لليوميات، ومكتبة منظمة للسلاسل الطويلة قابلة للبحث، ونادٍ حصري للمشتركين.',
+    p3Title: 'مصادر دخل ثلاثية',
+    p3Desc: 'أرباح المشاهدات (AdSense)، واشتراكات النادي الشهرية، وعرض المنتجات مباشرة داخل المشغل.',
+    calcBadge: 'حاسبة أرباح صناع المحتوى',
+    calcTitle: 'كم سيحقق محتواك عند توحيده؟',
+    calcViewsLabel: 'المشاهدات الشهرية (فيديوهات طويلة + مقاطع)',
+    calcMembersLabel: 'مشتركو ناديك المدفوع ($5/شهرياً)',
+    calcEstTitle: 'الدخل الشهري التقديري',
+    calcPerMonth: '/شهرياً',
+    calcRow1: 'إعلانات AdSense والفيديوهات',
+    calcRow2: 'النادي (90% لصانع المحتوى)',
+    calcRow3: 'المتجر والتسويق بالعمولة',
+    currency: '$',
+    viewRate: 4.5,
+    memberPrice: 5,
+    shopRate: 2.8,
+    waitBadge: 'دفعة المؤسسين • مقاعد محدودة',
+    waitTitle: 'احجز معرفك @ قبل الإطلاق الرسمي',
+    waitSub: 'يحصل المبدعون الأوائل على 0% عمولة منصة على اشتراكات النادي ومبيعات المتجر لأول 6 أشهر.',
+    roleCreator: 'أنا صانع محتوى',
+    roleViewer: 'أريد المشاهدة والمتابعة',
+    emailLabel: 'بريدك الإلكتروني',
+    emailPlaceholder: 'you@example.com',
+    handleLabel: 'المعرف @ المطلوب (اختياري)',
+    handlePlaceholder: '@yourname',
+    submitBtn: 'احجز وصولي المبكر الآن',
+    submittingBtn: 'جاري حجز مقعدك...',
+    successTitle: 'تم تأكيد تسجيلك في قائمة VIP!',
+    successDesc: 'استلمنا بياناتك بنجاح. ترتيبك الحالي في القائمة هو #1,421.',
+    copyBtn: 'ادعُ أصدقاءك وتقدم في القائمة',
+    copiedBtn: 'تم نسخ الرابط!',
+    anotherBtn: 'تسجيل حساب آخر',
+    errorMsg: 'تعذر الإرسال حالياً. يرجى التحقق من الاتصال والمحاولة مرة أخرى.',
+    footer: '© 2026 Kroma Social Inc. جميع الحقوق محفوظة.'
+  },
+  fr: {
+    beta: 'Bêta Privée 2026',
+    navHow: 'Fonctionnement',
+    navMonetization: 'Monétisation',
+    navCta: 'Accès anticipé',
+    badge: 'Fini le « lien en bio » pour voir la vidéo complète',
+    heroTitle1: 'La rapidité du fil social.',
+    heroTitle2: 'La profondeur du format long.',
+    heroSub:
+      'Kroma réunit la découverte instantanée de photos et clips courts avec un lecteur 4K immersif, des abonnements et une boutique intégrée.',
+    ctaPrimary: 'Rejoindre la liste d’attente VIP',
+    ctaDemoCinema: 'Tester le Mode Cinéma',
+    ctaDemoFeed: 'Retour au fil rapide',
+    creatorsJoined: '+1 420 créateurs ont déjà réservé leur @pseudo',
+    demoCinemaActive: 'Mode Cinéma Actif • 4K HDR',
+    demoFeedActive: 'Fil Hybride • Mode Découverte',
+    demoClipTag: 'Extrait • 0:45',
+    demoClipTitle: 'Le micro à 40 € qui a surpassé un équipement de studio...',
+    demoWatchFull: 'Voir la vidéo complète (14:20)',
+    demoHint: 'Cliquez sur le bouton ci-dessus pour basculer instantanément au moment exact de la vidéo.',
+    demoResumed: 'Repris exactement à 04:18',
+    demoChapter: 'Chap. 2 : Test audio à l’aveugle',
+    demoStat1Label: 'Chapitres',
+    demoStat1Val: '5 sujets',
+    demoStat2Label: 'Boutique Vidéo',
+    demoStat2Val: '3 articles',
+    demoStat3Label: 'Coulisses',
+    demoStat3Val: '8 photos',
+    pillarsTitle: 'Deux mondes. Zéro friction.',
+    pillarsSub: 'Les créateurs n’ont plus à diviser leur audience entre deux réseaux différents pour grandir et monétiser.',
+    p1Title: 'Tunnel Natif Clip → Vidéo Complète',
+    p1Desc: 'Chaque extrait court dispose d’un bouton natif qui ouvre la vidéo complète à la seconde exacte sans quitter l’application.',
+    p2Title: 'Profil Dual Intelligent',
+    p2Desc: 'Une grille 3x3 pour le quotidien, une bibliothèque SEO pour les vidéos longues et un Club exclusif pour les abonnés.',
+    p3Title: 'Triple Monétisation',
+    p3Desc: 'Revenus publicitaires (AdSense), abonnements mensuels au Club et vitrine produits intégrée au lecteur.',
+    calcBadge: 'Simulateur Créateurs',
+    calcTitle: 'Combien rapporterait votre contenu unifié ?',
+    calcViewsLabel: 'Vues mensuelles (Vidéos + Clips)',
+    calcMembersLabel: 'Abonnés à votre Club (5 €/mois)',
+    calcEstTitle: 'Revenu Mensuel Estimé',
+    calcPerMonth: '/mois',
+    calcRow1: 'AdSense & Vidéos',
+    calcRow2: 'Club (90 % créateur)',
+    calcRow3: 'Boutique & Affiliation',
+    currency: '€',
+    viewRate: 4.2,
+    memberPrice: 5,
+    shopRate: 2.6,
+    waitBadge: 'Vague Fondateurs • Places Limitées',
+    waitTitle: 'Réservez votre @pseudo avant le lancement',
+    waitSub: 'Les premiers créateurs validés bénéficient de 0 % de commission sur le Club et la Boutique pendant 6 mois.',
+    roleCreator: 'Je suis Créateur',
+    roleViewer: 'Je veux regarder et suivre',
+    emailLabel: 'Votre meilleur e-mail',
+    emailPlaceholder: 'vous@exemple.com',
+    handleLabel: '@pseudo souhaité (optionnel)',
+    handlePlaceholder: '@votrenom',
+    submitBtn: 'Réserver mon accès anticipé',
+    submittingBtn: 'Réservation en cours...',
+    successTitle: 'Inscription confirmée sur la liste VIP !',
+    successDesc: 'Nous avons bien reçu vos informations. Vous êtes en position #1 421.',
+    copyBtn: 'Inviter des amis et avancer',
+    copiedBtn: 'Lien copié !',
+    anotherBtn: 'Inscrire un autre compte',
+    errorMsg: 'Envoi impossible pour le moment. Vérifiez votre connexion et réessayez.',
+    footer: '© 2026 Kroma Social Inc. Tous droits réservés.'
+  },
+  de: {
+    beta: 'Private Beta 2026',
+    navHow: 'So funktioniert’s',
+    navMonetization: 'Monetarisierung',
+    navCta: 'Frühzugang sichern',
+    badge: 'Schluss mit „Link in der Bio“ für das ganze Video',
+    heroTitle1: 'Die Schnelligkeit eines Feeds.',
+    heroTitle2: 'Die Tiefe von Langvideos.',
+    heroSub:
+      'Kroma vereint sofortige Foto- und Clip-Entdeckung mit einem immersiven 4K-Player, Mitgliedschaften und integriertem Creator-Shop.',
+    ctaPrimary: 'Auf die VIP-Warteliste',
+    ctaDemoCinema: 'Kinomodus-Übergang testen',
+    ctaDemoFeed: 'Zurück zum schnellen Feed',
+    creatorsJoined: '+1.420 Creator haben ihren @Namen bereits reserviert',
+    demoCinemaActive: 'Kinomodus Aktiv • 4K HDR',
+    demoFeedActive: 'Hybrid-Feed • Entdeckungsmodus',
+    demoClipTag: 'Clip • 0:45',
+    demoClipTitle: 'Das 40-€-Mikrofon, das ein Studio-Setup geschlagen hat...',
+    demoWatchFull: 'Komplettes Video ansehen (14:20)',
+    demoHint: 'Klicke oben auf den Button, um nahtlos an exakt dieser Stelle ins volle Video zu wechseln.',
+    demoResumed: 'Nahtlos fortgesetzt bei 04:18',
+    demoChapter: 'Kap. 2: Blinder Audio-Test',
+    demoStat1Label: 'Kapitel',
+    demoStat1Val: '5 Themen',
+    demoStat2Label: 'Video-Shop',
+    demoStat2Val: '3 Artikel',
+    demoStat3Label: 'Behind the Scenes',
+    demoStat3Val: '8 Fotos',
+    pillarsTitle: 'Zwei Welten. Null Reibung.',
+    pillarsSub: 'Creator müssen ihre Community nicht mehr auf zwei getrennte Plattformen aufteilen.',
+    p1Title: 'Nativer Clip → Vollvideo-Funnel',
+    p1Desc: 'Jeder Kurzclip im Feed hat einen Button, der das komplette Video exakt an dieser Sekunde öffnet.',
+    p2Title: 'Intelligentes Dual-Profil',
+    p2Desc: '3x3-Fotogalerie für den Alltag, SEO-optimierte Videoreihen und ein exklusiver Mitglieder-Club.',
+    p3Title: 'Dreifache Monetarisierung',
+    p3Desc: 'Werbeeinnahmen (AdSense), monatliche Club-Abos und integrierte Produkt-Showcases direkt im Player.',
+    calcBadge: 'Creator-Rechner',
+    calcTitle: 'Wie viel würde dein vereinter Content einbringen?',
+    calcViewsLabel: 'Monatliche Aufrufe (Videos + Clips)',
+    calcMembersLabel: 'Zahlende Club-Mitglieder (5 €/Monat)',
+    calcEstTitle: 'Geschätzte monatliche Einnahmen',
+    calcPerMonth: '/Monat',
+    calcRow1: 'AdSense & Videos',
+    calcRow2: 'Club (90 % Creator)',
+    calcRow3: 'Shop & Affiliates',
+    currency: '€',
+    viewRate: 4.2,
+    memberPrice: 5,
+    shopRate: 2.6,
+    waitBadge: 'Gründer-Batch • Begrenzte Plätze',
+    waitTitle: 'Sichere dir deinen @Namen vor dem Start',
+    waitSub: 'Früh zugelassene Creator zahlen in den ersten 6 Monaten 0 % Plattformgebühren auf Club und Shop.',
+    roleCreator: 'Ich bin Creator',
+    roleViewer: 'Ich möchte zuschauen & folgen',
+    emailLabel: 'Deine beste E-Mail-Adresse',
+    emailPlaceholder: 'du@beispiel.de',
+    handleLabel: 'Gewünschter @Name (optional)',
+    handlePlaceholder: '@deinname',
+    submitBtn: 'Frühzugang sichern',
+    submittingBtn: 'Platz wird reserviert...',
+    successTitle: 'Du stehst auf der VIP-Warteliste!',
+    successDesc: 'Wir haben deine Daten erhalten. Dein aktueller Listenplatz ist #1.421.',
+    copyBtn: 'Freunde einladen & aufsteigen',
+    copiedBtn: 'Link kopiert!',
+    anotherBtn: 'Weitere E-Mail eintragen',
+    errorMsg: 'Senden derzeit nicht möglich. Bitte Verbindung prüfen und erneut versuchen.',
+    footer: '© 2026 Kroma Social Inc. Alle Rechte vorbehalten.'
+  },
+  ja: {
+    beta: '2026 プライベートベータ',
+    navHow: '仕組み',
+    navMonetization: '収益化',
+    navCta: '先行アクセス予約',
+    badge: 'フル動画を見るための「プロフィールのリンク」はもう不要',
+    heroTitle1: 'SNSフィードの軽快さと、',
+    heroTitle2: '長尺動画の没入感をひとつに。',
+    heroSub:
+      'Kromaは写真やショート動画の即時発見と、没入型4Kプレイヤー、有料メンバーシップ、統合ショップを1つのアプリに融合しました。',
+    ctaPrimary: 'VIPウェイトリストに登録',
+    ctaDemoCinema: 'シネマモード切替を試す',
+    ctaDemoFeed: '高速フィードに戻る',
+    creatorsJoined: '1,420名以上のクリエイターが @ID を予約済み',
+    demoCinemaActive: 'シネマモード起動中 • 4K HDR',
+    demoFeedActive: 'ハイブリッドフィード • 発見モード',
+    demoClipTag: '切り抜き • 0:45',
+    demoClipTitle: 'スタジオ機材を超えた40ドルの高音質マイクとは...',
+    demoWatchFull: '本編をすべて見る (14:20)',
+    demoHint: '上のボタンをクリックすると、同じ再生位置からシームレスに長尺本編へ切り替わります。',
+    demoResumed: '04:18 からシームレスに再生中',
+    demoChapter: '第2章：ブラインド音質テスト',
+    demoStat1Label: 'チャプター',
+    demoStat1Val: '5トピック',
+    demoStat2Label: '動画内ショップ',
+    demoStat2Val: '3アイテム',
+    demoStat3Label: '舞台裏ギャラリー',
+    demoStat3Val: '8枚の写真',
+    pillarsTitle: '2つの世界を、ストレスゼロで。',
+    pillarsSub: 'クリエイターが成長と収益化のためにファンを2つのSNSに分断する必要はもうありません。',
+    p1Title: 'ショートから本編へのネイティブ導線',
+    p1Desc: 'フィードの切り抜き動画からワンタップで、アプリを離れずに該当秒数のフル動画へ移行できます。',
+    p2Title: 'スマート・デュアルプロフィール',
+    p2Desc: '日常写真用の3x3グリッド、SEO検索対応の長尺シリーズ棚、限定メンバーシップクラブを搭載。',
+    p3Title: '3つの収益化エンジン',
+    p3Desc: '再生広告収益（AdSense）、月額ファンクラブ会費、プレイヤー内ショップをひとつに統合。',
+    calcBadge: 'クリエイター収益シミュレーター',
+    calcTitle: 'コンテンツを統合した場合の月間収益目安',
+    calcViewsLabel: '月間再生数（長尺動画 + 切り抜き）',
+    calcMembersLabel: '有料クラブ会員数（月額 $5）',
+    calcEstTitle: '推定月間収益',
+    calcPerMonth: '/月',
+    calcRow1: '広告収益 & 動画再生',
+    calcRow2: 'クラブ会費（90%還元）',
+    calcRow3: 'ショップ & アフィリエイト',
+    currency: '$',
+    viewRate: 4.5,
+    memberPrice: 5,
+    shopRate: 2.8,
+    waitBadge: 'ファウンダー枠 • 数量限定',
+    waitTitle: '正式公開前に希望の @ID を確保しよう',
+    waitSub: '初期承認クリエイターは最初の6ヶ月間、クラブ会費とショップの手数料が 0% になります。',
+    roleCreator: 'クリエイターとして参加',
+    roleViewer: '視聴・フォローして楽しむ',
+    emailLabel: 'メールアドレス',
+    emailPlaceholder: 'you@example.com',
+    handleLabel: '希望の @ユーザー名（任意）',
+    handlePlaceholder: '@yourname',
+    submitBtn: '先行アクセスを確保する',
+    submittingBtn: '予約処理中...',
+    successTitle: 'VIPウェイトリストへの登録が完了しました！',
+    successDesc: 'ご登録ありがとうございます。現在の待機順位は #1,421 です。',
+    copyBtn: '友達を招待して順位を上げる',
+    copiedBtn: 'リンクをコピーしました！',
+    anotherBtn: '別のアカウントを登録',
+    errorMsg: '送信できませんでした。通信環境をご確認のうえ再度お試しください。',
+    footer: '© 2026 Kroma Social Inc. All rights reserved.'
+  },
+  ko: {
+    beta: '2026 프라이빗 베타',
+    navHow: '작동 방식',
+    navMonetization: '수익 창출',
+    navCta: '사전 예약하기',
+    badge: '전체 영상을 보기 위한 "프로필 링크"는 이제 끝',
+    heroTitle1: '피드의 빠른 속도감,',
+    heroTitle2: '롱폼 영상의 깊은 몰입감.',
+    heroSub:
+      'Kroma는 사진과 숏폼 클립의 즉각적인 탐색과 몰입형 4K 플레이어, 유료 멤버십, 통합 스토어를 하나로 결합했습니다.',
+    ctaPrimary: 'VIP 대기자 명단 등록',
+    ctaDemoCinema: '시네마 모드 전환 테스트',
+    ctaDemoFeed: '빠른 피드로 돌아가기',
+    creatorsJoined: '1,420명 이상의 크리에이터가 이미 @핸들을 선점했습니다',
+    demoCinemaActive: '시네마 모드 활성 • 4K HDR',
+    demoFeedActive: '하이브리드 피드 • 탐색 모드',
+    demoClipTag: '클립 • 0:45',
+    demoClipTitle: '스튜디오 장비를 뛰어넘은 40달러짜리 마이크 리뷰...',
+    demoWatchFull: '전체 영상 보기 (14:20)',
+    demoHint: '위 버튼을 클릭하면 끊김 없이 정확한 시점의 전체 영상으로 즉시 전환됩니다.',
+    demoResumed: '04:18 지점부터 바로 이어서 재생됨',
+    demoChapter: '챕터 2: 블라인드 오디오 테스트',
+    demoStat1Label: '챕터 구성',
+    demoStat1Val: '5개 주제',
+    demoStat2Label: '영상 속 스토어',
+    demoStat2Val: '3개 상품',
+    demoStat3Label: '비하인드 컷',
+    demoStat3Val: '8장 사진',
+    pillarsTitle: '두 개의 세계, 제로의 마찰.',
+    pillarsSub: '크리에이터가 성장과 수익화를 위해 팬덤을 두 플랫폼으로 나눌 필요가 없습니다.',
+    p1Title: '네이티브 클립 → 풀영상 퍼널',
+    p1Desc: '피드의 모든 숏폼 클립에는 앱을 벗어나지 않고 정확한 초에서 전체 영상을 여는 버튼이 내장되어 있습니다.',
+    p2Title: '스마트 듀얼 프로필',
+    p2Desc: '일상 사진을 위한 3x3 그리드, SEO 검색이 가능한 롱폼 시리즈 탭, 유료 구독자 전용 클럽을 제공합니다.',
+    p3Title: '3중 수익화 구조',
+    p3Desc: '조회수 광고 수익(AdSense), 월간 멤버십 구독료, 플레이어 내 상품 쇼케이스를 통합했습니다.',
+    calcBadge: '크리에이터 수익 시뮬레이터',
+    calcTitle: '통합 콘텐츠의 예상 월 수익을 확인하세요',
+    calcViewsLabel: '월간 조회수 (롱폼 + 클립)',
+    calcMembersLabel: '유료 클럽 구독자 수 ($5/월)',
+    calcEstTitle: '예상 월간 총수익',
+    calcPerMonth: '/월',
+    calcRow1: 'AdSense 및 영상 수익',
+    calcRow2: '클럽 (크리에이터 90% 정산)',
+    calcRow3: '스토어 및 제휴 수익',
+    currency: '$',
+    viewRate: 4.5,
+    memberPrice: 5,
+    shopRate: 2.8,
+    waitBadge: '파운더 배치 • 선착순 한정',
+    waitTitle: '출시 전에 나만의 @핸들을 선점하세요',
+    waitSub: '초기 승인 크리에이터에게는 첫 6개월간 클럽 멤버십 및 스토어 수수료 0% 혜택을 드립니다.',
+    roleCreator: '크리에이터로 참여',
+    roleViewer: '시청 및 팔로우하기',
+    emailLabel: '이메일 주소',
+    emailPlaceholder: 'you@example.com',
+    handleLabel: '희망 @핸들 (선택사항)',
+    handlePlaceholder: '@yourname',
+    submitBtn: '사전 액세스 신청하기',
+    submittingBtn: '자리 예약 중...',
+    successTitle: 'VIP 대기자 명단 등록 완료!',
+    successDesc: '신청 정보가 정상 접수되었습니다. 현재 대기 순번은 #1,421번입니다.',
+    copyBtn: '친구 초대하고 순위 올리기',
+    copiedBtn: '링크가 복사되었습니다!',
+    anotherBtn: '다른 계정 추가 등록',
+    errorMsg: '지금 전송할 수 없습니다. 인터넷 연결을 확인 후 다시 시도해 주세요.',
+    footer: '© 2026 Kroma Social Inc. All rights reserved.'
+  }
+};
+
 export default function App() {
-  const [demoMode, setDemoMode] = useState('clip'); // 'clip' | 'cinema'
-  const [role, setRole] = useState('creator'); // 'creator' | 'viewer'
+  const [lang, setLang] = useState('pt');
+  const [demoMode, setDemoMode] = useState('clip');
+  const [role, setRole] = useState('creator');
   const [email, setEmail] = useState('');
   const [handle, setHandle] = useState('');
-  const [status, setStatus] = useState('idle'); // 'idle' | 'loading' | 'success' | 'error'
+  const [status, setStatus] = useState('idle');
   const [copied, setCopied] = useState(false);
 
-  // Calculadora de criador
   const [monthlyViews, setMonthlyViews] = useState(150000);
   const [clubMembers, setClubMembers] = useState(120);
 
-  const estimatedAdSense = Math.round((monthlyViews / 1000) * 14);
-  const estimatedClub = Math.round(clubMembers * 19.9 * 0.9);
-  const estimatedShop = Math.round((monthlyViews / 1000) * 8.5);
+  const t = TRANSLATIONS[lang] || TRANSLATIONS.pt;
+  const currentLangObj = LANGUAGES.find((l) => l.code === lang) || LANGUAGES[0];
+
+  const estimatedAdSense = Math.round((monthlyViews / 1000) * t.viewRate);
+  const estimatedClub = Math.round(clubMembers * t.memberPrice * 0.9);
+  const estimatedShop = Math.round((monthlyViews / 1000) * t.shopRate);
   const totalEstimated = estimatedAdSense + estimatedClub + estimatedShop;
 
   const handleJoinWaitlist = async (e) => {
@@ -52,6 +750,7 @@ export default function App() {
           email,
           perfil: role === 'creator' ? 'Criador de Conteúdo' : 'Espectador / Fã',
           arroba_desejada: handle || 'Não informado',
+          idioma_selecionado: `${currentLangObj.label} (${lang.toUpperCase()})`,
           origem: 'Kroma Landing Page'
         })
       });
@@ -73,40 +772,64 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-zinc-900 font-sans selection:bg-rose-500 selection:text-white">
+    <div
+      dir={currentLangObj.dir}
+      className="min-h-screen bg-[#FAFAFA] text-zinc-900 font-sans selection:bg-rose-500 selection:text-white"
+    >
       {/* Navbar */}
       <header className="sticky top-0 z-40 bg-[#FAFAFA]/85 backdrop-blur-md border-b border-zinc-200/80">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 shrink-0">
             <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-rose-500 to-indigo-600 flex items-center justify-center shadow-sm">
               <Play className="w-4 h-4 text-white fill-white ml-0.5" />
             </div>
             <span className="text-xl font-extrabold tracking-tight bg-gradient-to-r from-rose-500 to-indigo-600 bg-clip-text text-transparent">
               kroma
             </span>
-            <span className="hidden sm:inline-block text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100">
-              Beta Privado 2026
+            <span className="hidden lg:inline-block text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100">
+              {t.beta}
             </span>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4">
             <a
               href="#como-funciona"
               className="hidden md:inline text-sm font-medium text-zinc-600 hover:text-zinc-900 transition"
             >
-              Como funciona
+              {t.navHow}
             </a>
             <a
               href="#calculadora"
               className="hidden md:inline text-sm font-medium text-zinc-600 hover:text-zinc-900 transition"
             >
-              Monetização
+              {t.navMonetization}
             </a>
+
+            {/* Seletor de Idiomas (10 principais) */}
+            <div className="relative inline-flex items-center">
+              <Globe className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 pointer-events-none" />
+              <select
+                aria-label="Selecionar idioma"
+                value={lang}
+                onChange={(e) => setLang(e.target.value)}
+                className="appearance-none bg-white border border-zinc-200 hover:border-zinc-300 text-zinc-800 text-xs font-semibold rounded-full pl-8 pr-6 py-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-2xs"
+              >
+                {LANGUAGES.map((item) => (
+                  <option key={item.code} value={item.code}>
+                    {item.flag} {item.label}
+                  </option>
+                ))}
+              </select>
+              <span className="pointer-events-none absolute right-2 text-[10px] text-zinc-400">
+                ▼
+              </span>
+            </div>
+
             <a
               href="#waitlist"
-              className="text-sm font-semibold px-4 py-2 rounded-full bg-zinc-900 text-white hover:bg-zinc-800 transition shadow-sm"
+              className="text-xs sm:text-sm font-semibold px-3.5 sm:px-4 py-2 rounded-full bg-zinc-900 text-white hover:bg-zinc-800 transition shadow-sm shrink-0"
             >
-              Garantir acesso
+              {t.navCta}
             </a>
           </div>
         </div>
@@ -117,19 +840,19 @@ export default function App() {
         <div className="max-w-6xl mx-auto grid lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-6 space-y-6">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-zinc-200 shadow-xs text-xs font-semibold text-zinc-700">
-              <Sparkles className="w-3.5 h-3.5 text-rose-500" />
-              O fim do "link na bio" para ver o vídeo completo
+              <Sparkles className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+              <span>{t.badge}</span>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-zinc-900 leading-[1.08]">
-              A agilidade do feed.{' '}
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-zinc-900 leading-[1.1]">
+              {t.heroTitle1}{' '}
               <span className="bg-gradient-to-r from-rose-500 to-indigo-600 bg-clip-text text-transparent">
-                A profundidade do vídeo longo.
+                {t.heroTitle2}
               </span>
             </h1>
 
             <p className="text-base sm:text-lg text-zinc-600 leading-relaxed max-w-xl">
-              O <strong>Kroma</strong> une a descoberta instantânea de fotos e cortes verticais com um player 4K imersivo, comunidade por assinatura e loja integrada — tudo em um único lugar.
+              {t.heroSub}
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3 pt-2">
@@ -137,15 +860,15 @@ export default function App() {
                 href="#waitlist"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-indigo-600 text-white font-bold text-sm shadow-lg shadow-indigo-500/20 hover:opacity-95 transition"
               >
-                Entrar na Lista de Espera VIP
+                {t.ctaPrimary}
                 <ArrowRight className="w-4 h-4" />
               </a>
               <button
                 onClick={() => setDemoMode(demoMode === 'clip' ? 'cinema' : 'clip')}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-white border border-zinc-200 text-zinc-800 font-semibold text-sm hover:bg-zinc-50 transition"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-white border border-zinc-200 text-zinc-800 font-semibold text-sm hover:bg-zinc-50 transition cursor-pointer"
               >
                 <Zap className="w-4 h-4 text-indigo-600" />
-                {demoMode === 'clip' ? 'Testar transição Modo Cinema' : 'Voltar ao Feed Rápido'}
+                {demoMode === 'clip' ? t.ctaDemoCinema : t.ctaDemoFeed}
               </button>
             </div>
 
@@ -160,9 +883,7 @@ export default function App() {
                   </div>
                 ))}
               </div>
-              <span>
-                <strong className="text-zinc-800">+1.420 criadores</strong> já reservaram seus @usuários
-              </span>
+              <span className="font-medium text-zinc-700">{t.creatorsJoined}</span>
             </div>
           </div>
 
@@ -183,15 +904,13 @@ export default function App() {
                     }`}
                   />
                   <span className="text-xs font-bold uppercase tracking-wider opacity-75">
-                    {demoMode === 'cinema'
-                      ? 'Modo Cinema Ativo • 4K HDR'
-                      : 'Feed Híbrido • Modo Descoberta'}
+                    {demoMode === 'cinema' ? t.demoCinemaActive : t.demoFeedActive}
                   </span>
                 </div>
                 <div className="flex bg-zinc-500/10 p-1 rounded-xl text-xs font-semibold">
                   <button
                     onClick={() => setDemoMode('clip')}
-                    className={`px-3 py-1 rounded-lg transition ${
+                    className={`px-3 py-1 rounded-lg transition cursor-pointer ${
                       demoMode === 'clip'
                         ? 'bg-white text-zinc-900 shadow-xs'
                         : 'opacity-70 hover:opacity-100'
@@ -201,13 +920,13 @@ export default function App() {
                   </button>
                   <button
                     onClick={() => setDemoMode('cinema')}
-                    className={`px-3 py-1 rounded-lg transition ${
+                    className={`px-3 py-1 rounded-lg transition cursor-pointer ${
                       demoMode === 'cinema'
                         ? 'bg-indigo-600 text-white shadow-xs'
                         : 'opacity-70 hover:opacity-100'
                     }`}
                   >
-                    Completo
+                    4K
                   </button>
                 </div>
               </div>
@@ -217,32 +936,28 @@ export default function App() {
                   <div className="relative rounded-2xl overflow-hidden aspect-[16/10] bg-zinc-900 group">
                     <img
                       src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1000&q=80"
-                      alt="Estúdio de gravação"
+                      alt="Studio"
                       className="w-full h-full object-cover opacity-85 group-hover:scale-105 transition duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
                     <div className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-md text-white text-[11px] font-semibold">
-                      Corte • 0:45
+                      {t.demoClipTag}
                     </div>
                     <div className="absolute bottom-3 left-3 right-3 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                       <div className="text-white">
                         <p className="text-xs font-medium text-zinc-300">@lucasrocha.tech</p>
-                        <p className="text-sm font-bold leading-snug">
-                          O microfone de R$ 200 que superou o modelo de estúdio...
-                        </p>
+                        <p className="text-sm font-bold leading-snug">{t.demoClipTitle}</p>
                       </div>
                       <button
                         onClick={() => setDemoMode('cinema')}
                         className="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-rose-500 to-indigo-600 text-white text-xs font-bold shadow-lg hover:scale-105 transition cursor-pointer"
                       >
                         <Play className="w-3.5 h-3.5 fill-white" />
-                        Assistir completo (14:20)
+                        {t.demoWatchFull}
                       </button>
                     </div>
                   </div>
-                  <p className="text-xs text-zinc-500 text-center">
-                    Clique no botão <strong>"Assistir completo (14:20)"</strong> acima para testar a transição instantânea sem perder o ponto do vídeo.
-                  </p>
+                  <p className="text-xs text-zinc-500 text-center">{t.demoHint}</p>
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -255,7 +970,7 @@ export default function App() {
                     <div className="absolute inset-0 flex flex-col justify-between p-4 bg-gradient-to-t from-black/90 via-transparent to-black/40">
                       <div className="flex items-center justify-between">
                         <span className="px-2.5 py-1 rounded-md bg-indigo-600 text-[11px] font-bold">
-                          Retomado exatamente em 04:18
+                          {t.demoResumed}
                         </span>
                         <span className="text-xs text-zinc-300 font-mono">4K • 60fps</span>
                       </div>
@@ -264,7 +979,7 @@ export default function App() {
                           <div className="w-1/3 h-full bg-gradient-to-r from-rose-500 to-indigo-500" />
                         </div>
                         <div className="flex items-center justify-between text-[11px] text-zinc-300">
-                          <span>Cap. 2: Teste cego de áudio</span>
+                          <span>{t.demoChapter}</span>
                           <span>04:18 / 14:20</span>
                         </div>
                       </div>
@@ -272,16 +987,16 @@ export default function App() {
                   </div>
                   <div className="grid grid-cols-3 gap-2 text-center text-xs">
                     <div className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800">
-                      <p className="text-zinc-400">Capítulos</p>
-                      <p className="font-bold text-white mt-0.5">5 tópicos</p>
+                      <p className="text-zinc-400">{t.demoStat1Label}</p>
+                      <p className="font-bold text-white mt-0.5">{t.demoStat1Val}</p>
                     </div>
                     <div className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800">
-                      <p className="text-zinc-400">Loja do Vídeo</p>
-                      <p className="font-bold text-emerald-400 mt-0.5">3 itens</p>
+                      <p className="text-zinc-400">{t.demoStat2Label}</p>
+                      <p className="font-bold text-emerald-400 mt-0.5">{t.demoStat2Val}</p>
                     </div>
                     <div className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800">
-                      <p className="text-zinc-400">Bastidores</p>
-                      <p className="font-bold text-indigo-400 mt-0.5">8 fotos</p>
+                      <p className="text-zinc-400">{t.demoStat3Label}</p>
+                      <p className="font-bold text-indigo-400 mt-0.5">{t.demoStat3Val}</p>
                     </div>
                   </div>
                 </div>
@@ -296,11 +1011,9 @@ export default function App() {
         <div className="max-w-6xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-12 space-y-3">
             <h2 className="text-3xl font-extrabold tracking-tight text-zinc-900">
-              Dois mundos. Zero atrito.
+              {t.pillarsTitle}
             </h2>
-            <p className="text-zinc-600 text-sm sm:text-base">
-              Criadores não precisam mais dividir sua audiência entre duas redes sociais diferentes para crescer e monetizar.
-            </p>
+            <p className="text-zinc-600 text-sm sm:text-base">{t.pillarsSub}</p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-6">
@@ -308,30 +1021,24 @@ export default function App() {
               <div className="w-11 h-11 rounded-2xl bg-rose-500/10 text-rose-600 flex items-center justify-center">
                 <Layers className="w-5 h-5" />
               </div>
-              <h3 className="text-lg font-bold text-zinc-900">Funil Nativo Clip → Completo</h3>
-              <p className="text-sm text-zinc-600 leading-relaxed">
-                Cada corte curto publicado no feed possui um botão nativo que abre o vídeo completo no segundo exato, sem sair do aplicativo.
-              </p>
+              <h3 className="text-lg font-bold text-zinc-900">{t.p1Title}</h3>
+              <p className="text-sm text-zinc-600 leading-relaxed">{t.p1Desc}</p>
             </div>
 
             <div className="p-6 rounded-3xl bg-[#FAFAFA] border border-zinc-200/80 space-y-3">
               <div className="w-11 h-11 rounded-2xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center">
                 <Grid className="w-5 h-5" />
               </div>
-              <h3 className="text-lg font-bold text-zinc-900">Perfil Dual Inteligente</h3>
-              <p className="text-sm text-zinc-600 leading-relaxed">
-                Vitrine visual 3x3 para fotos e dia a dia, aba organizada de séries e vídeos longos com busca por SEO, e Clube exclusivo para assinantes.
-              </p>
+              <h3 className="text-lg font-bold text-zinc-900">{t.p2Title}</h3>
+              <p className="text-sm text-zinc-600 leading-relaxed">{t.p2Desc}</p>
             </div>
 
             <div className="p-6 rounded-3xl bg-[#FAFAFA] border border-zinc-200/80 space-y-3">
               <div className="w-11 h-11 rounded-2xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
                 <DollarSign className="w-5 h-5" />
               </div>
-              <h3 className="text-lg font-bold text-zinc-900">Monetização Tripla</h3>
-              <p className="text-sm text-zinc-600 leading-relaxed">
-                Receita por visualizações (AdSense), recorrência mensal com o Clube de Membros e vitrine de produtos integrada direto no player.
-              </p>
+              <h3 className="text-lg font-bold text-zinc-900">{t.p3Title}</h3>
+              <p className="text-sm text-zinc-600 leading-relaxed">{t.p3Desc}</p>
             </div>
           </div>
         </div>
@@ -344,19 +1051,17 @@ export default function App() {
             <div className="lg:col-span-7 space-y-6">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-rose-400">
-                  Simulador para Criadores
+                  {t.calcBadge}
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-extrabold mt-1">
-                  Quanto seu conteúdo renderia unificado?
-                </h2>
+                <h2 className="text-2xl sm:text-3xl font-extrabold mt-1">{t.calcTitle}</h2>
               </div>
 
               <div className="space-y-4">
                 <div>
                   <div className="flex justify-between text-sm mb-2">
-                    <span className="text-zinc-300">Visualizações mensais (Vídeos + Clips)</span>
+                    <span className="text-zinc-300">{t.calcViewsLabel}</span>
                     <span className="font-bold text-white">
-                      {monthlyViews.toLocaleString('pt-BR')} views
+                      {monthlyViews.toLocaleString()}
                     </span>
                   </div>
                   <input
@@ -372,8 +1077,8 @@ export default function App() {
 
                 <div>
                   <div className="flex justify-between text-sm mb-2">
-                    <span className="text-zinc-300">Assinantes no seu Clube (R$ 19,90/mês)</span>
-                    <span className="font-bold text-white">{clubMembers} membros</span>
+                    <span className="text-zinc-300">{t.calcMembersLabel}</span>
+                    <span className="font-bold text-white">{clubMembers}</span>
                   </div>
                   <input
                     type="range"
@@ -390,30 +1095,36 @@ export default function App() {
 
             <div className="lg:col-span-5 bg-zinc-800/80 border border-zinc-700 rounded-2xl p-6 space-y-4">
               <p className="text-xs text-zinc-400 uppercase font-semibold tracking-wider">
-                Receita Mensal Estimada
+                {t.calcEstTitle}
               </p>
               <p className="text-4xl font-extrabold text-white">
-                R$ {totalEstimated.toLocaleString('pt-BR')}
-                <span className="text-sm font-normal text-zinc-400">/mês</span>
+                {t.currency} {totalEstimated.toLocaleString()}
+                <span className="text-sm font-normal text-zinc-400">{t.calcPerMonth}</span>
               </p>
               <div className="space-y-2 pt-2 border-t border-zinc-700 text-xs">
                 <div className="flex justify-between text-zinc-300">
                   <span className="flex items-center gap-1.5">
-                    <Film className="w-3.5 h-3.5 text-indigo-400" /> AdSense & Vídeos
+                    <Film className="w-3.5 h-3.5 text-indigo-400" /> {t.calcRow1}
                   </span>
-                  <span className="font-semibold">R$ {estimatedAdSense.toLocaleString('pt-BR')}</span>
+                  <span className="font-semibold">
+                    {t.currency} {estimatedAdSense.toLocaleString()}
+                  </span>
                 </div>
                 <div className="flex justify-between text-zinc-300">
                   <span className="flex items-center gap-1.5">
-                    <Crown className="w-3.5 h-3.5 text-amber-400" /> Clube (90% criador)
+                    <Crown className="w-3.5 h-3.5 text-amber-400" /> {t.calcRow2}
                   </span>
-                  <span className="font-semibold">R$ {estimatedClub.toLocaleString('pt-BR')}</span>
+                  <span className="font-semibold">
+                    {t.currency} {estimatedClub.toLocaleString()}
+                  </span>
                 </div>
                 <div className="flex justify-between text-zinc-300">
                   <span className="flex items-center gap-1.5">
-                    <ShoppingBag className="w-3.5 h-3.5 text-rose-400" /> Loja & Afiliados
+                    <ShoppingBag className="w-3.5 h-3.5 text-rose-400" /> {t.calcRow3}
                   </span>
-                  <span className="font-semibold">R$ {estimatedShop.toLocaleString('pt-BR')}</span>
+                  <span className="font-semibold">
+                    {t.currency} {estimatedShop.toLocaleString()}
+                  </span>
                 </div>
               </div>
             </div>
@@ -426,25 +1137,19 @@ export default function App() {
         <div className="max-w-xl mx-auto bg-white rounded-3xl border border-zinc-200 p-6 sm:p-10 shadow-xl text-center space-y-6">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-50 text-rose-600 text-xs font-bold">
             <Users className="w-3.5 h-3.5" />
-            Lote Fundador • Vagas Limitadas
+            {t.waitBadge}
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-zinc-900">
-            Reserve seu @arroba antes do lançamento
-          </h2>
-          <p className="text-sm text-zinc-600">
-            Os primeiros criadores aprovados recebem <strong>0% de taxa</strong> no Clube de Membros e na Loja durante os primeiros 6 meses.
-          </p>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-zinc-900">{t.waitTitle}</h2>
+          <p className="text-sm text-zinc-600">{t.waitSub}</p>
 
           {status === 'success' ? (
-            <div className="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-left space-y-4">
+            <div className="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-start space-y-4">
               <div className="flex items-center gap-3 text-emerald-800">
                 <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
                 <div>
-                  <p className="font-bold text-base">Inscrição confirmada na Lista VIP!</p>
-                  <p className="text-xs text-emerald-700">
-                    Enviamos seus dados para nossa equipe de curadoria. Você está na posição <strong>#1.421</strong>.
-                  </p>
+                  <p className="font-bold text-base">{t.successTitle}</p>
+                  <p className="text-xs text-emerald-700">{t.successDesc}</p>
                 </div>
               </div>
 
@@ -454,7 +1159,7 @@ export default function App() {
                   className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition cursor-pointer"
                 >
                   {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                  {copied ? 'Link copiado!' : 'Convidar amigos e subir na fila'}
+                  {copied ? t.copiedBtn : t.copyBtn}
                 </button>
                 <button
                   onClick={() => {
@@ -464,12 +1169,12 @@ export default function App() {
                   }}
                   className="px-4 py-2.5 rounded-xl bg-white border border-emerald-200 text-emerald-800 text-xs font-semibold hover:bg-emerald-100/50 transition cursor-pointer"
                 >
-                  Cadastrar outro
+                  {t.anotherBtn}
                 </button>
               </div>
             </div>
           ) : (
-            <form onSubmit={handleJoinWaitlist} className="space-y-4 text-left">
+            <form onSubmit={handleJoinWaitlist} className="space-y-4 text-start">
               <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-zinc-100">
                 <button
                   type="button"
@@ -480,7 +1185,7 @@ export default function App() {
                       : 'text-zinc-500 hover:text-zinc-800'
                   }`}
                 >
-                  Sou Criador de Conteúdo
+                  {t.roleCreator}
                 </button>
                 <button
                   type="button"
@@ -491,33 +1196,33 @@ export default function App() {
                       : 'text-zinc-500 hover:text-zinc-800'
                   }`}
                 >
-                  Quero assistir e seguir
+                  {t.roleViewer}
                 </button>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-zinc-700 mb-1">
-                  Seu melhor e-mail
+                  {t.emailLabel}
                 </label>
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="voce@exemplo.com"
+                  placeholder={t.emailPlaceholder}
                   className="w-full px-4 py-3 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-zinc-700 mb-1">
-                  @arroba desejado (opcional)
+                  {t.handleLabel}
                 </label>
                 <input
                   type="text"
                   value={handle}
                   onChange={(e) => setHandle(e.target.value)}
-                  placeholder="@seunome"
+                  placeholder={t.handlePlaceholder}
                   className="w-full px-4 py-3 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
@@ -525,7 +1230,7 @@ export default function App() {
               {status === 'error' && (
                 <div className="flex items-center gap-2 text-xs text-rose-600 bg-rose-50 p-3 rounded-xl border border-rose-200">
                   <AlertCircle className="w-4 h-4 shrink-0" />
-                  <span>Não foi possível enviar agora. Verifique sua conexão e tente novamente.</span>
+                  <span>{t.errorMsg}</span>
                 </div>
               )}
 
@@ -537,11 +1242,11 @@ export default function App() {
                 {status === 'loading' ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    Reservando sua vaga...
+                    {t.submittingBtn}
                   </>
                 ) : (
                   <>
-                    Garantir meu acesso antecipado
+                    {t.submitBtn}
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
@@ -553,7 +1258,7 @@ export default function App() {
 
       {/* Footer */}
       <footer className="py-8 px-4 border-t border-zinc-200 text-center text-xs text-zinc-500">
-        <p>© 2026 Kroma Social Inc. Todos os direitos reservados.</p>
+        <p>{t.footer}</p>
       </footer>
     </div>
   );
